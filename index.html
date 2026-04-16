@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新入社員応援ポータル：ハピ・ワーク</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #f0fdf4;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            transition: all 0.3s ease;
+        }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #10b981;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-emerald-600 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                ハピ・ワーク
+            </h1>
+            <nav class="hidden md:flex space-x-6 text-sm font-medium">
+                <a href="#boss" class="hover:text-emerald-600">上司対応</a>
+                <a href="#colleagues" class="hover:text-emerald-600">同僚対応</a>
+                <a href="#ai-support" class="text-emerald-600 font-bold">✨AIサポート</a>
+                <a href="#wisdom" class="hover:text-emerald-600">知恵袋</a>
+                <a href="#motivation" class="hover:text-emerald-600">モチベUP</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="bg-emerald-600 text-white py-16 px-4">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4">入社おめでとうございます！</h2>
+            <p class="text-lg mb-8 opacity-90">
+                新しい環境での第一歩を応援します。AI先輩が、あなたの悩みにいつでも寄り添います。
+            </p>
+            <div id="daily-message" class="bg-white text-emerald-800 p-6 rounded-2xl shadow-lg inline-block w-full max-w-lg">
+                <p class="font-bold mb-2 text-emerald-600">✨ AI先輩からの今日の声 ✨</p>
+                <div id="ai-voice-container" class="space-y-4">
+                    <p id="message-text" class="text-xl">「焦らなくて大丈夫。まずは名前を覚えることから始めましょう！」</p>
+                    <div class="flex justify-center space-x-2">
+                        <button onclick="generateAiEncouragement()" id="btn-gen-voice" class="text-sm bg-emerald-500 text-white px-4 py-2 rounded-full hover:bg-emerald-600 transition">
+                             ✨メッセージを更新
+                        </button>
+                        <button onclick="playVoice()" id="btn-play-voice" class="text-sm bg-blue-500 text-white px-4 py-2 rounded-full hover:bg-blue-600 transition hidden">
+                            🔊 声で聴く
+                        </button>
+                        <div id="voice-loader" class="hidden"><span class="loader"></span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="max-w-6xl mx-auto px-4 py-12 space-y-20">
+
+        <!-- ✨ AI Support Section -->
+        <section id="ai-support" class="scroll-mt-20">
+            <div class="flex items-center mb-8 border-l-4 border-emerald-500 pl-4">
+                <h3 class="text-2xl font-bold">✨ AIサポートルーム</h3>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- AI Counseling -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg border border-emerald-100">
+                    <h4 class="font-bold text-xl mb-4 flex items-center">
+                        <span class="mr-2">✨</span> AIお悩み相談室
+                    </h4>
+                    <p class="text-sm text-gray-500 mb-4">今の不安や「これってどうすればいい？」を自由に書いてください。</p>
+                    <textarea id="ai-worry-input" rows="4" class="w-full border rounded-xl p-4 focus:ring-2 focus:ring-emerald-500 outline-none mb-4" placeholder="例：上司に質問したいけど、忙しそうで声をかけづらいです..."></textarea>
+                    <button onclick="getAiAdvice()" id="btn-worry" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl hover:bg-emerald-700 transition">
+                        ✨AI先輩に相談する
+                    </button>
+                    <div id="worry-loader" class="hidden mt-4 text-center"><span class="loader mr-2"></span>考えています...</div>
+                    <div id="ai-advice-output" class="hidden mt-6 bg-emerald-50 p-6 rounded-xl border border-emerald-100 text-gray-700 whitespace-pre-wrap"></div>
+                </div>
+
+                <!-- AI Report Simulator -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg border border-blue-100">
+                    <h4 class="font-bold text-xl mb-4 flex items-center">
+                        <span class="mr-2">✨</span> AI報告シミュレーター
+                    </h4>
+                    <p class="text-sm text-gray-500 mb-4">上司への報告や相談の文章を添削・改善します。</p>
+                    <textarea id="ai-report-input" rows="4" class="w-full border rounded-xl p-4 focus:ring-2 focus:ring-blue-500 outline-none mb-4" placeholder="例：昨日のタスクが終わらなかったので、期限を延ばしてほしいと伝えたい。"></textarea>
+                    <button onclick="simulateReport()" id="btn-report" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition">
+                        ✨伝え方を改善する
+                    </button>
+                    <div id="report-loader" class="hidden mt-4 text-center"><span class="loader mr-2"></span>添削中...</div>
+                    <div id="ai-report-output" class="hidden mt-6 bg-blue-50 p-6 rounded-xl border border-blue-100 text-gray-700 whitespace-pre-wrap"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1. Boss Section -->
+        <section id="boss">
+            <div class="flex items-center mb-8 border-l-4 border-emerald-500 pl-4">
+                <h3 class="text-2xl font-bold">上司・先輩への対応術</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-white p-6 rounded-xl shadow-md card-hover border-t-4 border-blue-400">
+                    <div class="bg-blue-100 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" /></svg>
+                    </div>
+                    <h4 class="font-bold text-lg mb-2">報告・相談の切り出し方</h4>
+                    <p class="text-sm text-gray-600">「今、1分ほどお時間よろしいでしょうか？」と時間を指定して声をかけるのがコツです。</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="bg-white p-6 rounded-xl shadow-md card-hover border-t-4 border-orange-400">
+                    <div class="bg-orange-100 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    </div>
+                    <h4 class="font-bold text-lg mb-2">指示を受けた時の確認</h4>
+                    <p class="text-sm text-gray-600">「いつまでに」「どの程度の完成度で」を復唱して確認すると、ミスが防げます。</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="bg-white p-6 rounded-xl shadow-md card-hover border-t-4 border-purple-400">
+                    <div class="bg-purple-100 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    </div>
+                    <h4 class="font-bold text-lg mb-2">ミスの謝り方</h4>
+                    <p class="text-sm text-gray-600">言い訳をせず、まずは「申し訳ありません」。その後に「今後どうするか」を伝えましょう。</p>
+                </div>
+                <!-- Card 4: NEW -->
+                <div class="bg-white p-6 rounded-xl shadow-md card-hover border-t-4 border-emerald-400">
+                    <div class="bg-emerald-100 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    </div>
+                    <h4 class="font-bold text-lg mb-2">質問はまとめて行う</h4>
+                    <p class="text-sm text-gray-600">都度聞くのではなく、メモに溜めておき「3点ほどお伺いしたいのですが」とまとめて聞くと効率的です。</p>
+                </div>
+                <!-- Card 5: NEW -->
+                <div class="bg-white p-6 rounded-xl shadow-md card-hover border-t-4 border-yellow-400">
+                    <div class="bg-yellow-100 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                    </div>
+                    <h4 class="font-bold text-lg mb-2">メモを必ず取る姿勢</h4>
+                    <p class="text-sm text-gray-600">「覚えています」ではなく、メモを取る姿を見せることが信頼に。同じ質問をしないのがプロの第一歩です。</p>
+                </div>
+                <!-- Card 6: NEW -->
+                <div class="bg-white p-6 rounded-xl shadow-md card-hover border-t-4 border-rose-400">
+                    <div class="bg-rose-100 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+                    </div>
+                    <h4 class="font-bold text-lg mb-2">こまめな中間報告</h4>
+                    <p class="text-sm text-gray-600">完了時だけでなく「今3割程度終わりました」などの経過報告が、上司の不安を取り除きます。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Colleagues Section -->
+        <section id="colleagues">
+            <div class="flex items-center mb-8 border-l-4 border-yellow-500 pl-4">
+                <h3 class="text-2xl font-bold">同僚・同期と仲良くなる方法</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-yellow-50 p-8 rounded-2xl border border-yellow-100">
+                    <h4 class="font-bold text-xl mb-4 text-yellow-800">☕️ 雑談の鉄板ネタ</h4>
+                    <ul class="space-y-3">
+                        <li class="flex items-start"><span class="mr-2">✅</span> <span>ランチのおすすめ店を教えてもらう</span></li>
+                        <li class="flex items-start"><span class="mr-2">✅</span> <span>休日の過ごし方（相手が好きなこと）を深掘りする</span></li>
+                        <li class="flex items-start"><span class="mr-2">✅</span> <span>最近買ってよかった仕事道具の話</span></li>
+                        <li class="flex items-start"><span class="mr-2">✅</span> <span>出身地や学生時代のちょっとしたエピソード</span></li>
+                    </ul>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-inner border border-gray-100">
+                    <h4 class="font-bold text-xl mb-4 text-gray-700">🙅‍♂️ 気をつけたいNG行動</h4>
+                    <ul class="space-y-3 text-gray-600 italic">
+                        <li>・スマホばかり見て、声をかけづらい雰囲気を作る</li>
+                        <li>・他人の悪口や噂話に最初から深入りする</li>
+                        <li>・「前の環境ではこうだった」という比較の連発</li>
+                        <li>・自分から全く挨拶をしない</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Wisdom (知恵袋) -->
+        <section id="wisdom">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-12">
+                    <h3 class="text-3xl font-bold mb-2">職場の知恵袋 Q&A</h3>
+                    <p class="text-gray-500">今さら聞けない「これどうする？」を解決</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <!-- Q1 -->
+                    <div class="bg-white border rounded-xl overflow-hidden shadow-sm">
+                        <button onclick="toggleAccordion(1)" class="w-full text-left p-6 font-bold flex justify-between items-center hover:bg-gray-50 transition">
+                            <span>Q1. 電話対応が怖くて、なかなか出られません...</span>
+                            <span id="icon-1" class="text-emerald-500 font-bold">+</span>
+                        </button>
+                        <div id="ans-1" class="hidden p-6 border-t bg-gray-50 text-gray-700 leading-relaxed">
+                            最初は「自分の名前」と「会社名」を噛まないだけで100点です！手元にメモと「取り次ぎテンプレート」を置いておきましょう。間違えても誠実に対応すれば、先輩がフォローしてくれます。
+                        </div>
+                    </div>
+                    <!-- Q2 -->
+                    <div class="bg-white border rounded-xl overflow-hidden shadow-sm">
+                        <button onclick="toggleAccordion(2)" class="w-full text-left p-6 font-bold flex justify-between items-center hover:bg-gray-50 transition">
+                            <span>Q2. ランチ、自分から誘っていいの？</span>
+                            <span id="icon-2" class="text-emerald-500 font-bold">+</span>
+                        </button>
+                        <div id="ans-2" class="hidden p-6 border-t bg-gray-50 text-gray-700 leading-relaxed">
+                            もちろんです！「今日はどこか食べに行かれるんですか？もしよければご一緒してもいいですか？」と聞くのが自然です。断られても「タイミングが合わなかっただけ」と気にしなくてOK。
+                        </div>
+                    </div>
+                    <!-- Q3 -->
+                    <div class="bg-white border rounded-xl overflow-hidden shadow-sm">
+                        <button onclick="toggleAccordion(3)" class="w-full text-left p-6 font-bold flex justify-between items-center hover:bg-gray-50 transition">
+                            <span>Q3. 指示された仕事が終わった後、何もしなくていい？</span>
+                            <span id="icon-3" class="text-emerald-500 font-bold">+</span>
+                        </button>
+                        <div id="ans-3" class="hidden p-6 border-t bg-gray-50 text-gray-700 leading-relaxed">
+                            「終わりました」の報告とセットで「何かお手伝いできることはありますか？」と聞くのがベスト。もし皆が忙しそうなら、マニュアルを読み直したり、デスクの片付けをするのも立派な仕事です。
+                        </div>
+                    </div>
+                    <!-- Q4 -->
+                    <div class="bg-white border rounded-xl overflow-hidden shadow-sm">
+                        <button onclick="toggleAccordion(4)" class="w-full text-left p-6 font-bold flex justify-between items-center hover:bg-gray-50 transition">
+                            <span>Q4. 周りが残業している時、先に帰っても失礼じゃない？</span>
+                            <span id="icon-4" class="text-emerald-500 font-bold">+</span>
+                        </button>
+                        <div id="ans-4" class="hidden p-6 border-t bg-gray-50 text-gray-700 leading-relaxed">
+                            自分の仕事が終わっていれば大丈夫！帰る前に「何かお手伝いしましょうか？」と一声かけ、「お先に失礼します」と明るく挨拶して帰りましょう。無理な残業より、早く仕事を覚えて翌朝元気に来る方が喜ばれます。
+                        </div>
+                    </div>
+                    <!-- Q5 -->
+                    <div class="bg-white border rounded-xl overflow-hidden shadow-sm">
+                        <button onclick="toggleAccordion(5)" class="w-full text-left p-6 font-bold flex justify-between items-center hover:bg-gray-50 transition">
+                            <span>Q5. 人の名前と顔がなかなか一致しません...</span>
+                            <span id="icon-5" class="text-emerald-500 font-bold">+</span>
+                        </button>
+                        <div id="ans-5" class="hidden p-6 border-t bg-gray-50 text-gray-700 leading-relaxed">
+                            座席表を自作したり、名刺の裏に特徴をメモ（こっそり！）するのが有効です。また、会話の中で「〇〇さんはどう思いますか？」と相手の名前を呼ぶようにすると、自然と覚えやすくなりますよ。
+                        </div>
+                    </div>
+                    <!-- Q6 -->
+                    <div class="bg-white border rounded-xl overflow-hidden shadow-sm">
+                        <button onclick="toggleAccordion(6)" class="w-full text-left p-6 font-bold flex justify-between items-center hover:bg-gray-50 transition">
+                            <span>Q6. チャットツール（Slackなど）のテンションが分かりません。</span>
+                            <span id="icon-6" class="text-emerald-500 font-bold">+</span>
+                        </button>
+                        <div id="ans-6" class="hidden p-6 border-t bg-gray-50 text-gray-700 leading-relaxed">
+                            まずは先輩や上司の投稿を観察しましょう。絵文字を使っているなら、自分も「承知いたしました」の後に「よろしくお願いします！」程度の絵文字をつけるのはOK。迷ったら「丁寧め」から始めるのが無難です。
+                        </div>
+                    </div>
+                    <!-- Q7 -->
+                    <div class="bg-white border rounded-xl overflow-hidden shadow-sm">
+                        <button onclick="toggleAccordion(7)" class="w-full text-left p-6 font-bold flex justify-between items-center hover:bg-gray-50 transition">
+                            <span>Q7. プライベートのSNS、聞かれたら教えるべき？</span>
+                            <span id="icon-7" class="text-emerald-500 font-bold">+</span>
+                        </button>
+                        <div id="ans-7" class="hidden p-6 border-t bg-gray-50 text-gray-700 leading-relaxed">
+                            教えたくない場合は無理しなくてOK！「見る専用なんです」「あまり動かしてなくて…」とやんわり断るのも一つの手です。仕事と私生活の境界線を守ることは、長く楽しく働くための大切なスキルです。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Motivation/Mood -->
+        <section id="motivation" class="text-center">
+            <div class="bg-gradient-to-r from-pink-100 to-emerald-100 p-12 rounded-3xl">
+                <h3 class="text-2xl font-bold mb-6">今の気分は？</h3>
+                <div class="flex flex-wrap justify-center gap-4 mb-8">
+                    <button onclick="moodCheck('happy')" class="bg-white px-6 py-3 rounded-full shadow-sm hover:shadow-md transition text-lg">😊 絶好調！</button>
+                    <button onclick="moodCheck('tired')" class="bg-white px-6 py-3 rounded-full shadow-sm hover:shadow-md transition text-lg">😴 ちょっと疲れ気味</button>
+                    <button onclick="moodCheck('anxious')" class="bg-white px-6 py-3 rounded-full shadow-sm hover:shadow-md transition text-lg">😟 不安がある</button>
+                </div>
+                <div id="mood-response" class="hidden bg-white/80 p-6 rounded-2xl max-w-lg mx-auto"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p class="mb-4 text-gray-400 text-sm">※✨マークの機能はGemini AIによって生成されています。</p>
+            <div class="text-xs text-gray-500">© 2024 ハピ・ワーク プロジェクト</div>
+        </div>
+    </footer>
+
+    <script>
+        const apiKey = ""; // Runtime automatically provides key
+        let currentVoiceAudio = null;
+
+        // API Helper for Text
+        async function callGemini(prompt, systemPrompt) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error('API Error');
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text || "エラーが発生しました。";
+                } catch (e) {
+                    await new Promise(resolve => setTimeout(resolve, Math.pow(2, i) * 1000));
+                }
+            }
+            return "現在AIが混み合っています。少し時間をおいてから再度お試しください。";
+        }
+
+        // AI Advice Feature
+        async function getAiAdvice() {
+            const input = document.getElementById('ai-worry-input').value;
+            if (!input.trim()) return;
+
+            const loader = document.getElementById('worry-loader');
+            const output = document.getElementById('ai-advice-output');
+            const btn = document.getElementById('btn-worry');
+
+            loader.classList.remove('hidden');
+            output.classList.add('hidden');
+            btn.disabled = true;
+
+            const systemPrompt = "あなたは非常に優しく、共感能力の高い会社の先輩です。新入社員の悩みに対して、まずは共感し、その後に具体的で前向きなアドバイスを100〜200文字程度で返してください。専門用語は避け、分かりやすい日本語で話してください。";
+            const advice = await callGemini(input, systemPrompt);
+
+            output.innerText = advice;
+            output.classList.remove('hidden');
+            loader.classList.add('hidden');
+            btn.disabled = false;
+        }
+
+        // AI Report Simulator
+        async function simulateReport() {
+            const input = document.getElementById('ai-report-input').value;
+            if (!input.trim()) return;
+
+            const loader = document.getElementById('report-loader');
+            const output = document.getElementById('ai-report-output');
+            const btn = document.getElementById('btn-report');
+
+            loader.classList.remove('hidden');
+            output.classList.add('hidden');
+            btn.disabled = true;
+
+            const systemPrompt = "あなたはビジネスコミュニケーションのスペシャリストです。新入社員が上司に伝えたい内容を、より礼儀正しく、かつ論理的で分かりやすい「ビジネス表現」に変換してください。変換後の例文を提示し、なぜそのように表現したかのポイントを2点添えてください。";
+            const result = await callGemini(input, systemPrompt);
+
+            output.innerText = result;
+            output.classList.remove('hidden');
+            loader.classList.add('hidden');
+            btn.disabled = false;
+        }
+
+        // AI Voice Encouragement (TTS)
+        async function generateAiEncouragement() {
+            const loader = document.getElementById('voice-loader');
+            const btnPlay = document.getElementById('btn-play-voice');
+            const btnGen = document.getElementById('btn-gen-voice');
+            const textDisplay = document.getElementById('message-text');
+
+            loader.classList.remove('hidden');
+            btnPlay.classList.add('hidden');
+            btnGen.disabled = true;
+
+            const systemPrompt = "新入社員を元気付ける、心に響く「お守り言葉」を1つだけ生成してください。30文字以内の短い一文にしてください。";
+            const prompt = "今の私にぴったりの、優しくて短いメッセージをください。";
+            const message = await callGemini(prompt, systemPrompt);
+            textDisplay.innerText = message;
+
+            // Generate TTS
+            try {
+                const ttsUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+                const ttsPayload = {
+                    contents: [{ parts: [{ text: `Say warmly in Japanese: ${message}` }] }],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } }
+                    }
+                };
+                
+                const response = await fetch(ttsUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(ttsPayload)
+                });
+                const data = await response.json();
+                const pcmBase64 = data.candidates[0].content.parts[0].inlineData.data;
+                const mimeType = data.candidates[0].content.parts[0].inlineData.mimeType;
+                const sampleRate = parseInt(mimeType.match(/sampleRate=(\d+)/)?.[1] || "24000");
+
+                const wavBlob = pcmToWav(base64ToUint8Array(pcmBase64), sampleRate);
+                currentVoiceAudio = new Audio(URL.createObjectURL(wavBlob));
+                btnPlay.classList.remove('hidden');
+            } catch (e) {
+                console.error("TTS Error", e);
+            } finally {
+                loader.classList.add('hidden');
+                btnGen.disabled = false;
+            }
+        }
+
+        function playVoice() {
+            if (currentVoiceAudio) currentVoiceAudio.play();
+        }
+
+        // PCM to WAV Conversion
+        function pcmToWav(pcmData, sampleRate) {
+            const buffer = new ArrayBuffer(44 + pcmData.length);
+            const view = new DataView(buffer);
+            const writeString = (offset, string) => {
+                for (let i = 0; i < string.length; i++) {
+                    view.setUint8(offset + i, string.charCodeAt(i));
+                }
+            };
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + pcmData.length, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeString(36, 'data');
+            view.setUint32(40, pcmData.length, true);
+            const pcmView = new Uint8Array(buffer, 44);
+            pcmView.set(pcmData);
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        function base64ToUint8Array(base64) {
+            const binaryString = atob(base64);
+            const bytes = new Uint8Array(binaryString.length);
+            for (let i = 0; i < binaryString.length; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes;
+        }
+
+        // Existing functions
+        function toggleAccordion(id) {
+            const ans = document.getElementById(`ans-${id}`);
+            const icon = document.getElementById(`icon-${id}`);
+            ans.classList.toggle('hidden');
+            icon.innerText = ans.classList.contains('hidden') ? '+' : '-';
+        }
+
+        function moodCheck(mood) {
+            const resp = document.getElementById('mood-response');
+            resp.classList.remove('hidden');
+            let text = "";
+            let color = "";
+            if(mood === 'happy') { text = "最高ですね！その笑顔で周りも幸せになります！"; color = "text-emerald-600"; }
+            else if(mood === 'tired') { text = "お疲れ様。今日は温かい飲み物を飲んで、ゆっくり休んでください。"; color = "text-blue-600"; }
+            else { text = "誰でも最初は不安です。深呼吸して、自分を信じて。"; color = "text-orange-600"; }
+            resp.innerHTML = `<p class="text-xl font-bold ${color}">${text}</p>`;
+        }
+    </script>
+</body>
+</html>
